@@ -251,5 +251,15 @@ resource "azurerm_hdinsight_hadoop_cluster" "hdinsight_hadoop_clusters" {
       user_assigned_identity_id = storage_account_gen2.value.user_assigned_identity_id
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
