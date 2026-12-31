@@ -339,7 +339,7 @@ EOT
         can(regex("(^[a-zA-Z0-9])([a-zA-Z0-9-]{1,57})([a-zA-Z0-9]$)", v.name))
       )
     ])
-    error_message = "[from validate.HDInsightName: must match (^[a-zA-Z0-9])([a-zA-Z0-9-]{1,57})([a-zA-Z0-9]$)]"
+    error_message = "must be 59 characters or less and can contain letters, numbers, and hyphens (but the first and last character must be a letter or number)"
   }
   validation {
     condition = alltrue([
@@ -584,6 +584,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.hdinsight_hadoop_clusters : (
+        v.roles.edge_node == null || (v.roles.edge_node.https_endpoints == null || alltrue([for item in v.roles.edge_node.https_endpoints : (item.destination_port == null || (item.destination_port >= 1 && item.destination_port <= 65535))]))
+      )
+    ])
+    error_message = "must be a valid port number (1-65535)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.hdinsight_hadoop_clusters : (
         v.roles.edge_node == null || (v.roles.edge_node.https_endpoints == null || alltrue([for item in v.roles.edge_node.https_endpoints : (item.sub_domain_suffix == null || (length(item.sub_domain_suffix) > 0))]))
       )
     ])
@@ -645,6 +653,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 15 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
